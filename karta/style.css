@@ -205,3 +205,19 @@ body.showhelp .help { display: flex; }
 /* звёздочки при правильном ответе */
 .spark { position: fixed; z-index: 80; pointer-events: none; font-size: 40px; animation: spark 1.2s ease-out forwards; }
 @keyframes spark { from { transform: translate(0,0) scale(.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(180deg); opacity: 0; } }
+
+/* музыкальная минутка */
+.mm { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 60px; }
+.mm-pic { width: 930px; height: 560px; border-radius: 28px; overflow: hidden; border: 10px solid #fff; box-shadow: 0 16px 40px rgba(20,40,80,.28); background: linear-gradient(#dbe9f9, #f7fbff); transition: transform .6s; }
+.mm-pic > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mm-pic.playing { animation: sway 2.4s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: rotate(-.6deg) scale(1); } 50% { transform: rotate(.6deg) scale(1.01); } }
+.mm-pic.pair-fallback { display: flex; align-items: center; justify-content: center; gap: 40px; }
+.mm-pic.pair-fallback img { height: 520px; width: 347px; object-fit: cover; border-radius: 18px; }
+.mm-note-ico { font-size: 110px; color: #c0392b; }
+.mm-text { display: flex; align-items: center; gap: 20px; background: #fff; border-radius: 24px; padding: 14px 30px; box-shadow: 0 6px 18px rgba(20,40,80,.15); max-width: 1200px; }
+.mm-name { font-size: 40px; font-weight: 900; color: #c0392b; }
+.mm-note { font-size: 25px; font-weight: 600; line-height: 1.3; }
+.mm-bar { width: 930px; height: 10px; border-radius: 5px; background: rgba(29,43,74,.15); overflow: hidden; }
+.mm-bar i { display: block; height: 100%; width: 0; background: #c0392b; transition: width .25s linear; }
+.mm-play { position: absolute; top: 380px; }

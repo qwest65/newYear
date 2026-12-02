@@ -156,6 +156,32 @@ function names(s, phrase) {
   zoomable(scene);
 }
 
+/* «Музыкальная минутка»: картина (ребёнок играет между Дедом Морозом и Снегурочкой) + наигрыш сам включается */
+function musicMinute(s) {
+  setScene(`<div class="mm">
+      <div class="mm-pic" id="mmpic"><img src="assets/music_scenes/${s.id}.jpg" alt="" id="mmimg"></div>
+      <div class="mm-text">${symbolSVG(s.clue, 70)}<div><div class="mm-name">${s.instrument}</div><div class="mm-note">${s.instrumentNote}</div></div></div>
+      <div class="mm-bar"><i id="mmbar"></i></div>
+    </div>`);
+  /* пока картины нет — показываем пару героев */
+  $('mmimg').addEventListener('error', () => {
+    $('mmpic').classList.add('pair-fallback');
+    $('mmpic').innerHTML = `<img src="${DED(s)}" alt=""><span class="mm-note-ico">♪</span><img src="${GIRL(s)}" alt="">`;
+  });
+  const a = new Audio(`assets/music/${s.id}.mp3`), bar = $('mmbar');
+  audio = a;
+  a.addEventListener('timeupdate', () => { if (a.duration) bar.style.width = (a.currentTime / a.duration * 100) + '%'; });
+  a.addEventListener('play', () => $('mmpic') && $('mmpic').classList.add('playing'));
+  a.addEventListener('pause', () => $('mmpic') && $('mmpic').classList.remove('playing'));
+  a.addEventListener('ended', () => $('mmpic') && $('mmpic').classList.remove('playing'));
+  later(() => a.play().catch(() => {
+    /* браузер не дал включить звук сам — кнопка */
+    const b = document.createElement('button'); b.className = 'music-btn mm-play'; b.textContent = '▶ Слушать';
+    b.addEventListener('click', e => { e.stopPropagation(); a.play(); b.remove(); });
+    scene.querySelector('.mm').appendChild(b);
+  }), 600);
+}
+
 function stopCard(s, question) {
   setScene(`<div class="card-stop">
     <div class="left"><div class="ph"><img src="${DED(s)}" alt=""><img class="g" src="${GIRL(s)}" alt=""></div>
@@ -163,7 +189,7 @@ function stopCard(s, question) {
     <div class="right">
       <h2>${symbolSVG(s.clue, 70)}<span>${s.place}<br><small>${s.ded} и ${s.girl}</small></span></h2>
       <div class="cell"><div class="t">Сказка</div><b>${s.tale}</b></div>
-      <div class="cell"><div class="t">Музыка</div><b>${s.music}</b><div id="mus"></div></div>
+      <div class="cell"><div class="t">Музыка</div><b>${s.instrument}</b><div id="mus"></div></div>
       <div class="cell"><div class="t">Игра</div><b>«${s.game}»</b><br>${s.rules}</div>
       <div class="cell"><div class="t">Мастерская</div><b>${s.craft}</b></div>
     </div></div>`);
@@ -244,6 +270,7 @@ function buildSteps(mi) {
     L.push({ cap: 'Посмотрим поближе', map: base, run: () => lens(s) });
     L.push({ cap: 'Кто из них — наши герои?', map: base, run: () => choice(s) });
     L.push({ cap: 'Знакомьтесь!', map: base, run: () => names(s) });
+    L.push({ cap: 'Музыкальная минутка', sub: `На чём играют ${s.people}?`, map: base, run: () => musicMinute(s) });
     L.push({ cap: 'Отмечаем на карте', map: { opened: i + 1, walk: i, fresh: true }, run: () => setScene('', false) });
     L.push({ cap: s.place, map: { opened: i + 1, at: s }, run: () => stopCard(s, m.question) });
     L.push({ cap: '', map: { opened: i + 1, at: s }, run: () => ending('Спасибо, следопыты! Иду дальше по тропинке!', nextM ? 'Ждите новое письмо от Троши!' : '') });
