@@ -259,6 +259,36 @@ function riddle(r) {
   };
 }
 
+/* --- сцены для экскурсии и семейной встречи --- */
+function roles() {
+  const R = [['🗺️', 'Экскурсовод', 'показывает карту и ведёт по тропинке'], ['❄️', 'Знаток героев', 'называет Деда Мороза и Снегурочку'],
+    ['✂️', 'Мастер', 'рассказывает про нашу поделку'], ['🎲', 'Игровод', 'объясняет правила и проводит игру']];
+  setScene(`<div class="cards4">${R.map(r => `<div class="c4"><div class="ic">${r[0]}</div><b>${r[1]}</b><span>${r[2]}</span></div>`).join('')}</div>
+    <div class="say">Кто кем будет на экскурсии? <b>Договоритесь!</b></div>`);
+}
+function pickGrid(items, say) {
+  setScene(`<div class="grid6">${items.map(x => `<div class="g6">${x.ico}<div><b>${x.t}</b><span>${x.n}</span></div></div>`).join('')}</div>
+    <div class="say">${say || 'Выберите вместе — <b>нажмите на карточку</b>'}</div>`);
+  scene.querySelectorAll('.g6').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); el.classList.toggle('picked'); if (el.classList.contains('picked')) sparkle(el); }));
+}
+function familyPlan() {
+  const P = [['5 мин', 'Письмо Троши'], ['10 мин', 'Экскурсия: дети — проводники'], ['7 мин', 'Подвижная пауза'], ['18 мин', 'Мастер-класс «Карта-письмо Троше»'], ['5 мин', '«Нить единства»']];
+  setScene(`<div class="plan"><h2>Следопыты приглашают в гости</h2>${P.map((p, k) => `<div class="pl"><i>${k + 1}</i><b>${p[1]}</b><span>${p[0]}</span></div>`).join('')}</div>`);
+}
+function clueQuiz(s) {
+  setScene(`<div class="quiz">${symbolSVG(s.clue, 260)}<div class="say" style="position:static">Чья это примета? <b>Проводник, расскажи!</b></div></div>`, false);
+}
+function masterClass() {
+  const S = ['Ребёнок выбирает одну остановку и рассказывает взрослому, что помогло узнать героев',
+    'Семья рисует свой отрезок маршрута на листе А4 и вклеивает символ', 'Добавляет рисунок, а взрослый записывает фразу ребёнка «Мы открыли…»',
+    'Символ — на общую карту группы, записку — в почтовый ящик Троши'];
+  setScene(`<div class="mc"><div class="steps">${S.map((t, k) => `<div class="st"><i>${k + 1}</i>${t}</div>`).join('')}</div>
+    <div class="sym-row">${STOPS.map(s => symbolSVG(s.clue, 70)).join('')}</div></div>`);
+}
+function unityThread() {
+  setScene(`<div class="end"><div style="font-size:220px;line-height:1">🧶</div><div class="bubble">Передаём клубок по кругу<small>Скажи, что хочешь запомнить или повторить дома. Нить нас соединяет — мы одна большая семья!</small></div></div>`);
+}
+
 /* ---------- встречи: списки шагов ---------- */
 function buildSteps(mi) {
   const m = MEETINGS[mi], L = [];
@@ -287,16 +317,32 @@ function buildSteps(mi) {
     RIDDLES.forEach((r, k) => L.push({ cap: `Узнай по трём приметам · ${k + 1}`, map: all, run: () => riddle(r) }));
     L.push({ cap: '', map: all, run: () => ending('Маршрут проверен! Карта готова к экскурсии.', 'Скоро вы станете экскурсоводами') });
   } else {
-    const all = { opened: 6, at: HOME };
-    L.push({ cap: head, sub: m.family ? 'Семейная встреча' : 'Покажем карту друзьям', map: all, run: () => setScene('', false) });
-    L.push({ cap: 'Письмо от Троши', map: all, run: () => envelope(null, false) });
-    STOPS.forEach((s, i) => {
-      L.push({ cap: `Остановка ${i + 1} · ${s.place}`, map: { opened: 6, walk: i, focus: i }, run: () => setScene('', false) });
-      L.push({ cap: `Остановка ${i + 1} · ${s.place}`, map: { opened: 6, at: s, focus: i }, run: () => names(s, 'Кто это? По какой примете узнали? Что мы сделали?') });
-    });
-    L.push({ cap: '', map: { opened: 6, at: STOPS[5] }, run: () => m.family
-      ? ending('Спасибо, следопыты! Вы — настоящие проводники!', '«Нить единства»: передаём клубок и говорим, что хотим запомнить')
-      : ending('Вы настоящие экскурсоводы!', 'Нарисуйте приглашения мамам и папам — ждём их в гости!') });
+    const all = { opened: 6, at: HOME }, last = { opened: 6, at: STOPS[5] };
+    if (!m.family) {
+      /* 24 декабря: готовимся и проводим пробную экскурсию для соседней группы */
+      L.push({ cap: head, sub: 'Покажем карту друзьям', map: all, run: () => setScene('', false) });
+      L.push({ cap: 'Письмо-приглашение от Троши', map: all, run: () => envelope(null, false) });
+      L.push({ cap: 'Договариваемся, кто что делает', map: all, run: roles });
+      STOPS.forEach((s, i) => {
+        L.push({ cap: `Пробная экскурсия · ${i + 1} из 6`, sub: s.place, map: { opened: 6, walk: i, focus: i }, run: () => setScene('', false) });
+        L.push({ cap: `Пробная экскурсия · ${i + 1} из 6`, sub: s.place, map: { opened: 6, at: s, focus: i }, run: () => names(s, 'Экскурсовод: «Это… Мы узнали их по…». Мастер показывает поделку.') });
+      });
+      L.push({ cap: 'Какую игру покажем гостям?', map: last, run: () => pickGrid(STOPS.map(s => ({ ico: symbolSVG(s.clue, 60), t: `«${s.game}»`, n: s.rules }))) });
+      L.push({ cap: 'Какие работы покажем в январе?', map: last, run: () => pickGrid(STOPS.map(s => ({ ico: symbolSVG(s.clue, 60), t: s.craft, n: s.place }))) });
+      L.push({ cap: '', map: last, run: () => ending('Вы настоящие экскурсоводы!', 'Теперь нарисуйте приглашения мамам и папам — ждём их в гости!') });
+    } else {
+      /* Старый Новый год: семейная встреча, 45 минут, по плану проекта */
+      L.push({ cap: head, sub: 'Семейная встреча', map: all, run: familyPlan });
+      L.push({ cap: 'Последнее письмо Троши', sub: '5 минут', map: all, run: () => envelope(null, false) });
+      STOPS.forEach((s, i) => {
+        L.push({ cap: `Дети — проводники · ${i + 1} из 6`, sub: '10 минут', map: { opened: 6, walk: i, focus: i }, run: () => clueQuiz(s) });
+        L.push({ cap: `Дети — проводники · ${i + 1} из 6`, sub: s.place, map: { opened: 6, at: s, focus: i }, run: () => names(s, 'Расскажите взрослым: кто это и по какой примете мы их узнали?') });
+      });
+      L.push({ cap: 'Подвижная пауза', sub: '7 минут', map: last, run: () => pickGrid(STOPS.map(s => ({ ico: symbolSVG(s.clue, 60), t: `«${s.game}»`, n: s.rules })), 'Дети объясняют взрослым правила одной игры') });
+      L.push({ cap: 'Мастер-класс «Карта-письмо Троше»', sub: '18 минут', map: last, run: masterClass });
+      L.push({ cap: '«Нить единства»', sub: '5 минут', map: last, run: unityThread });
+      L.push({ cap: '', map: last, run: () => ending('Спасибо, следопыты и семьи! С Новым годом!', 'Карту-письмо заберите домой — и рассказывайте про зимних героев') });
+    }
   }
   return L;
 }
