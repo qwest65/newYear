@@ -241,3 +241,9 @@ body.showhelp .help { display: flex; }
 @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
 .mm-pic.scene-pic .mm-notes { position: absolute; left: 50%; top: 40px; width: 340px; margin-left: -170px; height: 300px; }
 .mm-pic.scene-pic .mm-notes i { text-shadow: 0 2px 8px rgba(255,255,255,.9); }
+
+/* картина целиком: рамка 16:9, без обрезки голов и ног */
+.mm-pic.scene-pic { width: 980px; height: 560px; background: #dbe9f9; }
+.mm-scene { object-fit: contain; object-position: 50% 50%; }
+.mm-pic.scene-pic.playing .mm-scene { animation: none; }
+.mm-pic.scene-pic.playing { animation: sway 3s ease-in-out infinite; }
