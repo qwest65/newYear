@@ -1,0 +1,18 @@
+{
+  "name": "Следопыты Нового года — карта Троши",
+  "short_name": "Следопыты",
+  "description": "Интерактивная карта для занятий: дети с верблюжонком Трошей знакомятся с зимними героями шести народов.",
+  "lang": "ru",
+  "id": "./karta/",
+  "start_url": "./karta/",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#dfeefe",
+  "theme_color": "#c0392b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

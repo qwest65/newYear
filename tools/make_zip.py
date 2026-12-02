@@ -44,3 +44,19 @@ html = PAGE.read_text(encoding="utf-8")
 html = re.sub(r'<span id="appver">[^<]*</span>', f'<span id="appver">{ver}</span>', html)
 PAGE.write_text(html, encoding="utf-8")
 print(f"Sledopyty-karta.zip: {len(data) / 1e6:.1f} МБ, версия карты {ver}, метка архива {tag}")
+
+# Работа сайта без интернета: список файлов для сервис-воркера (sw.js) и его VERSION.
+# Новая VERSION при любой правке — браузеры, где карту уже открывали, заберут обновление сами.
+site = ["./", "index.html", "manifest.webmanifest", "karta/"]
+site += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "icons").glob("*.png"))
+site += sorted(p.relative_to(ROOT).as_posix() for p in SRC.rglob("*") if p.is_file() and p.suffix != ".txt")
+(ROOT / "files.json").write_text(json.dumps(site, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+h = hashlib.sha256()
+for f in site:
+    q = ROOT / (f + "index.html" if f.endswith("/") else f)
+    if f == "./": q = PAGE
+    h.update(f.encode()); h.update(q.read_bytes())
+sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+sw = re.sub(r"const VERSION = '[^']*';", f"const VERSION = '{ver}-{h.hexdigest()[:8]}';", sw)
+(ROOT / "sw.js").write_text(sw, encoding="utf-8")
+print(f"Без интернета: {len(site)} файлов, sw VERSION {ver}-{h.hexdigest()[:8]}")

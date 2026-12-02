@@ -363,6 +363,7 @@ function startMeeting(mi) {
   enter(0);
 }
 function showMenu() {
+  if (window.__reloadIfPending) window.__reloadIfPending();
   timers.forEach(clearTimeout); timers = []; stopAudio(); closeZoom();
   M = -1; body.classList.add('inmenu'); menuL.style.display = '';
   const done = store.get(), nextI = MEETINGS.findIndex((_, i) => !done.includes(i));
@@ -375,7 +376,8 @@ function showMenu() {
     <img class="tr" src="assets/trosha_neutral.png" alt="">
     <div class="keys">∨ — начать встречу в жёлтой рамке · цифры 1–9 — любая встреча<br>□ (F5) — на весь экран · H — все клавиши</div>
     <div class="ver" id="ver" title="${CHANGES[0].what}">Версия ${APP_VERSION}</div>
-    <div class="upd" id="upd"></div>`;
+    <div class="upd" id="upd"></div>
+    <div class="offl" id="offl">${OFFL.text}</div>`;
   checkUpdate();
   menuL.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => startMeeting(+t.dataset.i)));
   $('reset').addEventListener('click', () => { store.reset(); showMenu(); });
@@ -423,6 +425,24 @@ try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {})
 
 /* ?m=2&s=4 — сразу открыть встречу и шаг (для проверки) */
 const Q = new URLSearchParams(location.search);
+/* Работа без интернета (сайт): сервис-воркер сохраняет всю карту в памяти браузера. */
+const OFFL = { text: '' };
+function setOffl(t) { OFFL.text = t; const el = $('offl'); if (el) el.textContent = t; }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const had = !!navigator.serviceWorker.controller;
+  if (had) OFFL.text = '✓ Работает без интернета';
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (!e.data || e.data.type !== 'offline-progress') return;
+    const p = Math.round(e.data.done / e.data.total * 100);
+    setOffl(e.data.done >= e.data.total ? '✓ Сохранено — работает без интернета' : (had ? 'Загружаю обновление: ' : 'Сохраняю для работы без интернета: ') + p + '%');
+  });
+  /* пришла новая версия: если открыт список встреч — перезапускаемся сразу, иначе при выходе в список */
+  let pendingReload = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; if (M < 0) location.reload(); else pendingReload = true; });
+  window.__reloadIfPending = () => { if (pendingReload) location.reload(); };
+  navigator.serviceWorker.register('../sw.js', { scope: '../' }).then(reg => reg.update()).catch(() => {});
+}
+
 /* Есть ли новая версия на сайте. Без интернета ничего не происходит. На самом сайте версия всегда свежая. */
 let updInfo = null, updAsked = false;
 function newer(a, b) { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }

@@ -5,6 +5,10 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Следопыты Нового года — карта Троши</title>
+<meta name="theme-color" content="#c0392b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="karta/fonts/rubik.css">
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; text-align: center;
@@ -25,10 +29,23 @@
   <p>Интерактивная карта для занятия на панели: дети вместе с верблюжонком Трошей знакомятся
     с зимними героями шести народов.</p>
   <a class="btn go" href="karta/">Открыть карту</a>
-  <a class="btn dl" href="Sledopyty-karta.zip?v=46ff0b73" download>Скачать архив для флешки</a>
+  <a class="btn dl" href="Sledopyty-karta.zip?v=7b6f668c" download>Скачать архив для флешки</a>
   <p>Архив: правой кнопкой → «Извлечь всё…» на флешку, в папке <b>Sledopyty-Novogo-goda</b> открыть <b>index.html</b> в Edge — интернет не нужен.<br>
     Пульт: ∨ — дальше, ∧ — назад, □ (F5) — на весь экран.</p>
-  <small>Версия <span id="appver">2.6</span> · метка архива <span id="ver">46ff0b73</span> · <a href="karta/letters.html">письма Троши</a> · <a href="karta/a4.html">карта А4 для семей</a> · <a href="karta/cutouts.html">вырезалки к карте</a> · <a href="https://github.com/qwest65/newYear/blob/main/CHANGELOG.md">что нового</a> · <a href="karta/KAK-ZAPUSTIT.txt">инструкция</a></small>
+  <small>Версия <span id="appver">2.7</span> · метка архива <span id="ver">7b6f668c</span> · <a href="karta/letters.html">письма Троши</a> · <a href="karta/a4.html">карта А4 для семей</a> · <a href="karta/cutouts.html">вырезалки к карте</a> · <a href="https://github.com/qwest65/newYear/blob/main/CHANGELOG.md">что нового</a> · <a href="karta/KAK-ZAPUSTIT.txt">инструкция</a></small>
+  <p id="offl" style="font-size:.95rem;color:#3a7a4a"></p>
 </main>
+<script>
+/* Сайт целиком сохраняется в памяти браузера и дальше открывается без интернета */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const el = document.getElementById('offl');
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (!e.data || e.data.type !== 'offline-progress') return;
+    el.textContent = e.data.done >= e.data.total ? '✓ Карта сохранена и откроется без интернета' : `Сохраняю для работы без интернета: ${Math.round(e.data.done / e.data.total * 100)}%`;
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
+  if (navigator.serviceWorker.controller) el.textContent = '✓ Карта сохранена и откроется без интернета';
+}
+</script>
 </body>
 </html>
