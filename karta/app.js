@@ -158,14 +158,14 @@ function names(s, phrase) {
 
 function stopCard(s, question) {
   setScene(`<div class="card-stop">
-    <div class="left"><img src="${DED(s)}" alt=""><img class="g" src="${GIRL(s)}" alt=""></div>
+    <div class="left"><div class="ph"><img src="${DED(s)}" alt=""><img class="g" src="${GIRL(s)}" alt=""></div>
+      ${question ? `<div class="cell q"><div class="t">Вопрос следопытам</div><b>${question}</b></div>` : ''}</div>
     <div class="right">
       <h2>${symbolSVG(s.clue, 70)}<span>${s.place}<br><small>${s.ded} и ${s.girl}</small></span></h2>
       <div class="cell"><div class="t">Сказка</div><b>${s.tale}</b></div>
       <div class="cell"><div class="t">Музыка</div><b>${s.music}</b><div id="mus"></div></div>
       <div class="cell"><div class="t">Игра</div><b>«${s.game}»</b><br>${s.rules}</div>
       <div class="cell"><div class="t">Мастерская</div><b>${s.craft}</b></div>
-      ${question ? `<div class="cell q"><div class="t">Вопрос следопытам</div><b>${question}</b></div>` : ''}
     </div></div>`);
   const a = new Audio(`assets/music/${s.id}.mp3`), box = $('mus');
   a.preload = 'metadata';
