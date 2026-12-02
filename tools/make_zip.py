@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC, ZIP, PAGE = ROOT / "karta", ROOT / "Sledopyty-karta.zip", ROOT / "index.html"
-FOLDER = "Следопыты-Нового-года"
+FOLDER = "Sledopyty-Novogo-goda"   # латиницей: русские имена внутри zip на старых Windows превращаются в «кракозябры»
 DATE = (2026, 1, 1, 0, 0, 0)   # одна дата у всех файлов — архив не меняется, пока не изменились файлы
 
 buf = io.BytesIO()
@@ -23,7 +23,10 @@ with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
             info = zipfile.ZipInfo(f"{FOLDER}/{p.relative_to(SRC).as_posix()}", DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            z.writestr(info, p.read_bytes())
+            b = p.read_bytes()
+            if p.suffix == ".txt" and not b.startswith(b"\xef\xbb\xbf"):
+                b = b"\xef\xbb\xbf" + b   # метка UTF-8: Блокнот Windows точно покажет русский текст
+            z.writestr(info, b)
 data = buf.getvalue()
 ZIP.write_bytes(data)
 tag = hashlib.sha256(data).hexdigest()[:8]
