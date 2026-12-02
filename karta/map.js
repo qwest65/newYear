@@ -60,6 +60,9 @@ function segPath(a, b, bend) {
 const BENDS = [-0.22, 0.2, -0.25, 0.22, 0.25, -0.2];   // изгиб каждого отрезка: Троицк→Устюг, Устюг→Татарстан…
 function segmentD(i) { const p = routePoints(); return segPath(p[i], p[i + 1], BENDS[i]); }
 
+/* где на листе А4 рамка под карточку героев: смещение от центра остановки */
+const HERO_FRAME = { rus: [72, -66], tat: [72, -66], chu: [-243, -66], bash: [-85, -205], mari: [72, -66], udm: [-85, -205] };
+
 /* ---------- карта ---------- */
 /* opts: opened — сколько остановок открыто (0…6); target — индекс остановки «под снегом с вопросом»;
    blank — для печати (без символов и подписей героев). */
@@ -164,7 +167,11 @@ function drawMap(opts) {
         <g transform="translate(-42 -42)">${symbolSVG(s.clue, 84)}</g>
         <text y="96" class="stop-l">${s.place}</text><text y="120" class="stop-n">${s.ded} и ${s.girl}</text></g>`;
     } else if (o.blank) {
-      svg += `<circle r="62" fill="#fff" stroke="#c0392b" stroke-width="4" stroke-dasharray="10 8"/><text y="96" class="stop-l">${s.place}</text>`;
+      const f = HERO_FRAME[s.id];   /* рамка под карточку героев рядом с кружком (30×23 мм на листе А4) */
+      svg += `<line x1="0" y1="0" x2="${f[0] + 85}" y2="${f[1] + 65}" stroke="#2a5caa" stroke-width="5" stroke-linecap="round"/>
+        <circle r="62" fill="#fff" stroke="#c0392b" stroke-width="4" stroke-dasharray="10 8"/><text y="96" class="stop-l">${s.place}</text>
+        <rect x="${f[0]}" y="${f[1]}" width="171" height="131" rx="10" fill="#fff" stroke="#2a5caa" stroke-width="4" stroke-dasharray="10 8"/>
+        <text x="${f[0] + 85}" y="${f[1] + 72}" text-anchor="middle" font-family="Rubik, sans-serif" font-size="20" font-weight="700" fill="#9db4cf">герои</text>`;
     } else {
       svg += `<g class="snowcap"><ellipse cx="0" cy="12" rx="82" ry="58" fill="#b9d0ea" opacity=".55" filter="url(#soft)"/><circle cx="-30" cy="8" r="40" fill="url(#cloud)"/><circle cx="28" cy="6" r="44" fill="url(#cloud)"/><circle cx="0" cy="-22" r="46" fill="url(#cloud)"/>
         <ellipse cx="0" cy="30" rx="76" ry="22" fill="#fff"/></g>`;
