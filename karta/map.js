@@ -61,9 +61,9 @@ const BENDS = [-0.22, 0.2, -0.25, 0.22, 0.25, -0.2];   // изгиб каждо�
 function segmentD(i) { const p = routePoints(); return segPath(p[i], p[i + 1], BENDS[i]); }
 
 /* где на листе А4 рамка под карточку героев: смещение от центра остановки */
-const HERO_FRAME = { rus: [94, -88], tat: [94, -88], chu: [94, -88], bash: [-138, -271], mari: [94, -88], udm: [-115, -271] };
 /* положение остановок на листе А4 (там крупные кружки и рамки, нужно больше места) */
-const BLANK_POS = { rus: { x: 300, y: 165 }, mari: { x: 330, y: 445 }, chu: { x: 150, y: 715 }, tat: { x: 610, y: 700 }, udm: { x: 870, y: 360 }, bash: { x: 1100, y: 700 } };
+const BLANK_POS = { rus: { x: 170, y: 185 }, udm: { x: 745, y: 185 }, mari: { x: 455, y: 535 }, bash: { x: 1040, y: 555 }, chu: { x: 170, y: 885 }, tat: { x: 745, y: 885 } };
+const BLANK_HOME = { x: 1440, y: 985 };
 
 /* ---------- карта ---------- */
 /* opts: opened — сколько остановок открыто (0…6); target — индекс остановки «под снегом с вопросом»;
@@ -71,30 +71,33 @@ const BLANK_POS = { rus: { x: 300, y: 165 }, mari: { x: 330, y: 445 }, chu: { x:
 function drawMap(opts) {
   const o = Object.assign({ opened: 0, target: -1, blank: false, walking: -1 }, opts);
   /* на листе для печати остановки стоят свободнее: крупные кружки и рамки «герои» не налезают друг на друга */
-  const P = o.blank ? STOPS.map(s => Object.assign({}, s, BLANK_POS[s.id])) : STOPS, pts = [HOME, ...P];
+  const P = o.blank ? STOPS.map(s => Object.assign({}, s, BLANK_POS[s.id])) : STOPS, H0 = o.blank ? Object.assign({}, HOME, BLANK_HOME) : HOME, pts = [H0, ...P];
+  const H = o.blank ? 1105 : 900;   /* лист А4 выше по пропорциям, чем экран */
   const seg = i => segPath(pts[i], pts[i + 1], BENDS[i]);
   const rnd = seeded(7);
-  let svg = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  let svg = `<svg class="map" viewBox="0 0 1600 ${H}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfeefe"/><stop offset="1" stop-color="#f7fbff"/></linearGradient>
     <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#9fc0e6" stop-opacity=".45"/></radialGradient>
     <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
     <radialGradient id="cloud" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d3e3f5"/></radialGradient>
   </defs>
-  <rect width="1600" height="900" fill="url(#bg)"/>`;
+  <rect width="1600" height="${H}" fill="url(#bg)"/>`;
 
   /* холмы-сугробы */
   for (let i = 0; i < 14; i++) {
-    const x = rnd() * 1600, y = 120 + rnd() * 760, r = 80 + rnd() * 140;
+    const x = rnd() * 1600, y = 120 + rnd() * (H - 140), r = 80 + rnd() * 140;
     svg += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(0)}" ry="${(r * 0.35).toFixed(0)}" fill="#ffffff" opacity=".7"/>`;
   }
   /* реки: Сухона у Устюга, Волга, Кама, Белая, Уй у Троицка */
   const river = (d, w) => `<path d="${d}" fill="none" stroke="#a9cdf0" stroke-width="${w + 8}" stroke-linecap="round" opacity=".5"/><path d="${d}" fill="none" stroke="#7fb4e6" stroke-width="${w}" stroke-linecap="round"/>`;
+  if (o.blank) svg += `<g transform="scale(1 ${H / 900})">`;
   svg += river('M40 120 C140 150 220 120 300 150 C360 170 420 140 520 120', 7);
   svg += river('M-10 470 C120 480 200 540 300 580 C380 610 470 600 540 650 C590 690 560 780 600 910', 11);
   svg += river('M960 120 C900 220 930 300 880 420 C840 520 740 560 640 600 C610 615 590 640 575 660', 9);
   svg += river('M1180 900 C1140 800 1080 760 1010 720 C960 690 900 600 860 470', 7);
   svg += river('M1600 700 C1550 690 1520 690 1480 690 C1440 690 1400 700 1360 720', 6);
+  if (o.blank) svg += '</g>';
   /* подписи рек */
   const rl = (x, y, t, r) => `<text x="${x}" y="${y}" transform="rotate(${r || 0} ${x} ${y})" class="river-l">${t}</text>`;
   if (!o.blank) svg += rl(120, 505, 'Волга', 14) + rl(905, 260, 'Кама', -70) + rl(1095, 790, 'Белая', 35);
@@ -118,7 +121,7 @@ function drawMap(opts) {
   const keep = pts.map(p => [p.x, p.y]).concat([[1300, 400], [1300, 200], [1300, 600]]);
   let trees = '';
   for (let i = 0; i < 150; i++) {
-    const x = 20 + rnd() * 1560, y = 40 + rnd() * 840;
+    const x = 20 + rnd() * 1560, y = 40 + rnd() * (H - 60);
     if (keep.some(([kx, ky]) => Math.hypot(kx - x, ky - y) < 120)) continue;
     if (Math.abs(x - 1270) < 120 && y < 720) continue;
     if (x > 1360 && x < 1440 && y > 300 && y < 640) continue;
@@ -140,7 +143,7 @@ function drawMap(opts) {
   /* дом — Троицк: въездная стела (белая арка со шпилем и гербом, кирпичная стенка, «1743» и «ТРОИЦК») */
   let bricks = '';
   for (let r = 0; r < 3; r++) for (let x = -116 + (r % 2) * 9; x < 112; x += 18) bricks += `<rect x="${x}" y="${2 + r * 11}" width="16" height="9" rx="1"/>`;
-  svg += `<g class="home" transform="translate(${HOME.x} ${HOME.y}) scale(.86)">
+  svg += `<g class="home" transform="translate(${H0.x} ${H0.y}) scale(.86)">
     <ellipse cx="0" cy="40" rx="140" ry="16" fill="#fff" opacity=".95"/>
     <rect x="-118" y="0" width="236" height="36" fill="#c8683f"/>
     <g fill="#d97b52">${bricks}</g>
@@ -172,10 +175,10 @@ function drawMap(opts) {
         <g transform="translate(-42 -42)">${symbolSVG(s.clue, 84)}</g>
         <text y="96" class="stop-l">${s.place}</text><text y="120" class="stop-n">${s.ded} и ${s.girl}</text></g>`;
     } else if (o.blank) {
-      const f = HERO_FRAME[s.id];   /* крупный кружок (≈30 мм) и рамка «герои» (≈41×31 мм) — ровно под вырезалки */
-      svg += `<line x1="0" y1="0" x2="${f[0] + 115}" y2="${f[1] + 88}" stroke="#2a5caa" stroke-width="6" stroke-linecap="round"/>
-        <circle r="84" fill="#fff" stroke="#c0392b" stroke-width="5" stroke-dasharray="12 9"/><text y="122" class="stop-l" style="font-size:34px">${s.place}</text>
-        <rect x="${f[0]}" y="${f[1]}" width="231" height="177" rx="12" fill="#fff" stroke="#2a5caa" stroke-width="5" stroke-dasharray="12 9"/>`;
+      const f = [107, -95];   /* кружок ≈33 мм и рамка ≈44×33 мм — ровно под вырезалки */
+      svg += `<line x1="0" y1="0" x2="${f[0] + 125}" y2="0" stroke="#2a5caa" stroke-width="6"/>
+        <circle r="95" fill="#fff" stroke="#c0392b" stroke-width="6" stroke-dasharray="14 10"/><text y="138" class="stop-l" style="font-size:40px">${s.place}</text>
+        <rect x="${f[0]}" y="${f[1]}" width="250" height="190" rx="14" fill="#fff" stroke="#2a5caa" stroke-width="6" stroke-dasharray="14 10"/>`;
     } else {
       svg += `<g class="snowcap"><ellipse cx="0" cy="12" rx="82" ry="58" fill="#b9d0ea" opacity=".55" filter="url(#soft)"/><circle cx="-30" cy="8" r="40" fill="url(#cloud)"/><circle cx="28" cy="6" r="44" fill="url(#cloud)"/><circle cx="0" cy="-22" r="46" fill="url(#cloud)"/>
         <ellipse cx="0" cy="30" rx="76" ry="22" fill="#fff"/></g>`;
@@ -185,9 +188,9 @@ function drawMap(opts) {
   });
 
   /* снежинки сверху и рамка */
-  for (let i = 0; i < 70; i++) svg += `<circle cx="${(rnd() * 1600).toFixed(0)}" cy="${(rnd() * 900).toFixed(0)}" r="${(1.5 + rnd() * 3).toFixed(1)}" fill="#fff" opacity=".85"/>`;
-  svg += `<rect width="1600" height="900" fill="url(#vign)"/>`;
-  svg += `<rect x="10" y="10" width="1580" height="880" rx="26" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>`;
+  for (let i = 0; i < 70; i++) svg += `<circle cx="${(rnd() * 1600).toFixed(0)}" cy="${(rnd() * H).toFixed(0)}" r="${(1.5 + rnd() * 3).toFixed(1)}" fill="#fff" opacity=".85"/>`;
+  svg += `<rect width="1600" height="${H}" fill="url(#vign)"/>`;
+  svg += `<rect x="10" y="10" width="1580" height="${H - 20}" rx="26" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>`;
   svg += `</svg>`;
   return svg;
 }
