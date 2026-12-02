@@ -159,14 +159,19 @@ function names(s, phrase) {
 /* «Музыкальная минутка»: ребёнок играет на инструменте между Дедом Морозом и Снегурочкой, наигрыш включается сам */
 function musicMinute(s) {
   setScene(`<div class="mm">
-      <div class="mm-pic" id="mmpic">
-        <img class="mm-hero" src="${DED(s)}" alt="">
-        <div class="mm-kid">${musicianSVG(s.id)}<div class="mm-notes"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></div></div>
-        <img class="mm-hero" src="${GIRL(s)}" alt="">
-      </div>
+      <div class="mm-pic scene-pic" id="mmpic"><img class="mm-scene" id="mmscene" src="assets/music_scenes/${s.id}.jpg" alt="">
+        <div class="mm-notes"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></div></div>
       <div class="mm-text">${symbolSVG(s.clue, 70)}<div><div class="mm-name">${s.instrument}</div><div class="mm-note">${s.instrumentNote}</div></div></div>
       <div class="mm-bar"><i id="mmbar"></i></div>
     </div>`);
+  /* живописной картины ещё нет — нарисованный ребёнок между портретами героев */
+  $('mmscene').addEventListener('error', () => {
+    const p = $('mmpic'); if (!p) return;
+    p.classList.remove('scene-pic');
+    p.innerHTML = `<img class="mm-hero" src="${DED(s)}" alt="">
+      <div class="mm-kid">${musicianSVG(s.id)}<div class="mm-notes"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></div></div>
+      <img class="mm-hero" src="${GIRL(s)}" alt="">`;
+  });
   const a = new Audio(`assets/music/${s.id}.mp3`), bar = $('mmbar');
   audio = a;
   a.addEventListener('timeupdate', () => { if (a.duration) bar.style.width = (a.currentTime / a.duration * 100) + '%'; });
