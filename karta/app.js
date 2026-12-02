@@ -371,7 +371,7 @@ function showMenu() {
       const ic = m.type === 'stop' ? symbolSVG(stopById(m.stop).clue, 70) : m.type === 'check' ? '🧩' : m.family ? '🧶' : '🗺️';
       return `<div class="tile ${done.includes(i) ? 'done' : ''} ${i === nextI ? 'next' : ''}" data-i="${i}"><div class="ic">${ic}</div><div><div class="n">Встреча ${i + 1}</div><div class="t">${m.title}</div></div></div>`;
     }).join('')}</div>
-    <div class="tools"><a href="letters.html" target="_blank">✉ Письма Троши для печати</a><a href="a4.html" target="_blank">🖨 Карта-письмо А4 для семей</a><button id="reset">Снять отметки ✓</button></div>
+    <div class="tools"><a href="letters.html" target="_blank">✉ Письма Троши для печати</a><a href="a4.html" target="_blank">🖨 Карта-письмо А4 для семей</a><a href="cutouts.html" target="_blank">✂ Вырезалки к карте</a><button id="reset">Снять отметки ✓</button></div>
     <img class="tr" src="assets/trosha_neutral.png" alt="">
     <div class="keys">∨ — начать встречу в жёлтой рамке · цифры 1–9 — любая встреча<br>□ (F5) — на весь экран · H — все клавиши</div>
     <div class="ver" id="ver" title="${CHANGES[0].what}">Версия ${APP_VERSION}</div>

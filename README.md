@@ -23,6 +23,7 @@
 | Запасная ссылка на архив (GitHub) | https://github.com/qwest65/newYear/raw/main/Sledopyty-karta.zip |
 | Письма Троши для печати (9 писем, А4) | https://qwest65.github.io/newYear/karta/letters.html |
 | Семейная «Карта-письмо Троше» (А4) | https://qwest65.github.io/newYear/karta/a4.html |
+| Вырезалки к карте: символы и карточки героев (А4, 2 комплекта на лист) | https://qwest65.github.io/newYear/karta/cutouts.html |
 | Инструкция для воспитателя | [karta/KAK-ZAPUSTIT.txt](karta/KAK-ZAPUSTIT.txt) (лежит и внутри архива) |
 | История версий | [CHANGELOG.md](CHANGELOG.md) |
 | Текущая версия карты | [version.json](version.json) |
@@ -115,7 +116,7 @@ karta/                  сама карта — это и есть содерж�
   children.js           нарисованные дети-музыканты (запасной вариант, если нет картины)
   version.js            номер версии и список изменений
   style.css             оформление
-  letters.html, a4.html страницы для печати
+  letters.html, a4.html, cutouts.html  страницы для печати (письма, карта А4, вырезалки)
   KAK-ZAPUSTIT.txt      инструкция для воспитателя
   assets/heroes/        12 портретов: <народ>_ded.jpg, <народ>_girl.jpg (rus, tat, chu, bash, mari, udm)
   assets/music/         6 наигрышей <народ>.mp3

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Вырезалки к «Карте-письму Троше» — А4</title>
+<link rel="stylesheet" href="fonts/rubik.css">
+<style>
+  @page { size: A4 portrait; margin: 8mm; }
+  body { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; color: #1d2b4a; margin: 0; background: #e8eef7; }
+  .bar { text-align: center; padding: 16px; font-size: 18px; line-height: 1.5; }
+  .bar button { font: 700 18px 'Rubik', sans-serif; padding: 10px 24px; border-radius: 24px; border: 0; background: #c0392b; color: #fff; cursor: pointer; }
+  .sheet { width: 194mm; height: 281mm; margin: 0 auto 10mm; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.12); box-sizing: border-box; padding: 6mm 4mm; display: flex; flex-direction: column; }
+  .head { text-align: center; font-size: 15pt; font-weight: 800; color: #c0392b; }
+  .sub { text-align: center; font-size: 9.5pt; color: #5b6b88; margin: 1mm 0 3mm; }
+  .cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; border-top: 0.3mm dashed #9db4cf; }
+  .set { display: grid; grid-template-rows: repeat(6, 1fr); }
+  .set + .set { border-left: 0.4mm dashed #9db4cf; padding-left: 6mm; }
+  .row { display: flex; align-items: center; gap: 4mm; border-bottom: 0.3mm dashed #c9d6e6; }
+  .circle { width: 21mm; height: 21mm; flex: none; border-radius: 50%; border: 0.5mm dashed #1d2b4a; display: flex; align-items: center; justify-content: center; background: #fff; }
+  .circle .in { width: 19mm; height: 19mm; border-radius: 50%; border: 0.9mm solid #c0392b; display: flex; align-items: center; justify-content: center; }
+  .circle svg { width: 14mm; height: 14mm; }
+  .card { flex: 1; display: flex; gap: 1.5mm; align-items: center; border: 0.4mm dashed #1d2b4a; border-radius: 2mm; padding: 1.5mm; }
+  .card img { width: 15mm; height: 23mm; object-fit: cover; object-position: 50% 15%; border-radius: 1.5mm; }
+  .card .t { font-size: 8.5pt; line-height: 1.25; }
+  .card .t b { display: block; font-size: 10pt; color: #c0392b; }
+  .scis { font-size: 11pt; color: #9db4cf; }
+  @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="bar">Вырезалки для «Карты-письма Троше»: кружки с символами — в пустые кружки на карте, карточки героев — рядом.<br>
+  На одном листе два комплекта (на две семьи). Печатать в цвете, масштаб 100%. <button onclick="print()">Напечатать</button></div>
+<div class="sheet">
+  <div class="head">✂ Вырезалки к «Карте-письму Троше»</div>
+  <div class="sub">Вырежьте кружок и вклейте на свою остановку. Карточку с героями приклейте рядом и расскажите, по какой примете узнали героев.</div>
+  <div class="cols" id="cols"></div>
+</div>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script>
+const set = () => `<div class="set">${STOPS.map(s => `<div class="row">
+  <div class="circle"><div class="in">${symbolSVG(s.clue, 60)}</div></div>
+  <div class="card"><img src="assets/heroes/${s.id}_ded.jpg" alt=""><img src="assets/heroes/${s.id}_girl.jpg" alt="">
+    <div class="t"><b>${s.place}</b>${s.ded}<br>и ${s.girl}</div></div></div>`).join('')}</div>`;
+document.getElementById('cols').innerHTML = set() + set();
+</script>
+</body>
+</html>
