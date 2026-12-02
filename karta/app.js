@@ -322,7 +322,10 @@ function showMenu() {
     }).join('')}</div>
     <div class="tools"><a href="letters.html" target="_blank">✉ Письма Троши для печати</a><a href="a4.html" target="_blank">🖨 Карта-письмо А4 для семей</a><button id="reset">Снять отметки ✓</button></div>
     <img class="tr" src="assets/trosha_neutral.png" alt="">
-    <div class="keys">∨ — начать встречу в жёлтой рамке · цифры 1–9 — любая встреча<br>□ (F5) — на весь экран · H — все клавиши</div>`;
+    <div class="keys">∨ — начать встречу в жёлтой рамке · цифры 1–9 — любая встреча<br>□ (F5) — на весь экран · H — все клавиши</div>
+    <div class="ver" id="ver" title="${CHANGES[0].what}">Версия ${APP_VERSION}</div>
+    <div class="upd" id="upd"></div>`;
+  checkUpdate();
   menuL.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => startMeeting(+t.dataset.i)));
   $('reset').addEventListener('click', () => { store.reset(); showMenu(); });
   menuL.dataset.next = nextI < 0 ? 0 : nextI;
@@ -369,5 +372,22 @@ try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {})
 
 /* ?m=2&s=4 — сразу открыть встречу и шаг (для проверки) */
 const Q = new URLSearchParams(location.search);
+/* Есть ли новая версия на сайте. Без интернета ничего не происходит. На самом сайте версия всегда свежая. */
+let updInfo = null, updAsked = false;
+function newer(a, b) { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+function showUpd() {
+  const el = $('upd'); if (!el || !updInfo) return;
+  el.innerHTML = `<b>Вышла новая версия ${updInfo.version}</b> (у вас ${APP_VERSION}).<br>${(updInfo.changes || []).filter(c => newer(c.v, APP_VERSION)).map(c => '• ' + c.what).join('<br>')}<br>Скачайте свежий архив: <u>${UPDATE_URL.replace('https://', '')}</u>`;
+  el.classList.add('show');
+}
+function checkUpdate() {
+  if (updInfo) return showUpd();
+  if (updAsked || location.protocol === 'https:' || location.protocol === 'http:') return;
+  updAsked = true;
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+  fetch(UPDATE_URL + 'version.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal })
+    .then(r => r.json()).then(j => { if (j.version && newer(j.version, APP_VERSION)) { updInfo = j; if (M < 0) showUpd(); } }).catch(() => {});
+}
+
 if (Q.has('m')) { startMeeting(+Q.get('m')); if (Q.has('s')) enter(Math.min(+Q.get('s'), steps.length - 1)); } else showMenu();
 window.__karta = { enter, next, prev, startMeeting, get step() { return step; } };

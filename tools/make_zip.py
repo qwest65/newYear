@@ -31,4 +31,13 @@ html = PAGE.read_text(encoding="utf-8")
 html = re.sub(r"Sledopyty-karta\.zip(\?v=[0-9a-f]+)?", f"Sledopyty-karta.zip?v={tag}", html)
 html = re.sub(r'<span id="ver">[^<]*</span>', f'<span id="ver">{tag}</span>', html)
 PAGE.write_text(html, encoding="utf-8")
-print(f"Sledopyty-karta.zip: {len(data) / 1e6:.1f} МБ, версия {tag}")
+# version.json для сайта: по нему карта с флешки узнаёт, что вышла новая версия
+import json
+vjs = (SRC / "version.js").read_text(encoding="utf-8")
+ver = re.search(r"APP_VERSION = '([^']+)'", vjs).group(1)
+changes = [{"v": v, "what": w} for v, w in re.findall(r"\{ v: '([^']+)', what: '([^']+)' \}", vjs)]
+(ROOT / "version.json").write_text(json.dumps({"version": ver, "changes": changes}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+html = PAGE.read_text(encoding="utf-8")
+html = re.sub(r'<span id="appver">[^<]*</span>', f'<span id="appver">{ver}</span>', html)
+PAGE.write_text(html, encoding="utf-8")
+print(f"Sledopyty-karta.zip: {len(data) / 1e6:.1f} МБ, версия карты {ver}, метка архива {tag}")

@@ -227,3 +227,8 @@ body.showhelp .help { display: flex; }
 .mm-bar { width: 1180px; height: 10px; border-radius: 5px; background: rgba(29,43,74,.15); overflow: hidden; }
 .mm-bar i { display: block; height: 100%; width: 0; background: #c0392b; transition: width .25s linear; }
 .mm-play { position: absolute; top: 380px; }
+
+/* версия и подсказка об обновлении */
+.menu .ver { position: absolute; left: 40px; top: 30px; font-size: 18px; font-weight: 700; color: #8a97ad; }
+.menu .upd { position: absolute; right: 26px; top: 16px; width: 340px; background: #fff8e3; border: 3px solid #f2c14e; border-radius: 18px; padding: 10px 14px; font-size: 16px; line-height: 1.35; display: none; text-align: left; }
+.menu .upd.show { display: block; }
