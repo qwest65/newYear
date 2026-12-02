@@ -9,24 +9,27 @@
 
 ### 👉 [Открыть сайт проекта](https://qwest65.github.io/newYear/) · [Скачать архив для флешки](https://qwest65.github.io/newYear/Sledopyty-karta.zip) · [Что нового](CHANGELOG.md)
 
+**Для печати:** [✉ Письма Троши](https://qwest65.github.io/newYear/karta/letters.html) · [🗺 Карта-письмо Троше (А4)](https://qwest65.github.io/newYear/karta/a4.html) · [✂ Вырезалки к карте](https://qwest65.github.io/newYear/karta/cutouts.html)
+
 </div>
 
 ---
 
 ## Шпаргалка: где что
 
-| Что нужно | Где |
+| Что нужно | Прямая ссылка |
 |---|---|
-| Открыть карту в браузере (нужен интернет) | https://qwest65.github.io/newYear/karta/ |
-| Стартовая страница: карта + архив + печать | https://qwest65.github.io/newYear/ |
-| **Архив для флешки** (всегда последняя версия) | https://qwest65.github.io/newYear/Sledopyty-karta.zip |
-| Запасная ссылка на архив (GitHub) | https://github.com/qwest65/newYear/raw/main/Sledopyty-karta.zip |
-| Письма Троши для печати (9 писем, А4) | https://qwest65.github.io/newYear/karta/letters.html |
-| Семейная «Карта-письмо Троше» (А4) | https://qwest65.github.io/newYear/karta/a4.html |
-| Вырезалки к карте: кружки-символы (в красные кружки) и карточки героев (в синие рамки), А4, 2 комплекта на лист | https://qwest65.github.io/newYear/karta/cutouts.html |
-| Инструкция для воспитателя | [karta/KAK-ZAPUSTIT.txt](karta/KAK-ZAPUSTIT.txt) (лежит и внутри архива) |
+| Стартовая страница: карта, архив, печать | [qwest65.github.io/newYear](https://qwest65.github.io/newYear/) |
+| Открыть карту в браузере (нужен интернет) | [qwest65.github.io/newYear/karta](https://qwest65.github.io/newYear/karta/) |
+| **Архив для флешки** (всегда последняя версия) | [Sledopyty-karta.zip](https://qwest65.github.io/newYear/Sledopyty-karta.zip) |
+| Запасная ссылка на архив (GitHub) | [github.com/…/Sledopyty-karta.zip](https://github.com/qwest65/newYear/raw/main/Sledopyty-karta.zip) |
+| ✉ Письма Троши для печати (9 писем, А4 книжный) | [letters.html](https://qwest65.github.io/newYear/karta/letters.html) |
+| 🗺 «Карта-письмо Троше» для семей (А4 альбомный, на весь лист) | [a4.html](https://qwest65.github.io/newYear/karta/a4.html) |
+| ✂ Вырезалки к карте (А4 книжный, 2 комплекта на лист) | [cutouts.html](https://qwest65.github.io/newYear/karta/cutouts.html) |
+| Инструкция для воспитателя | [KAK-ZAPUSTIT.txt](https://qwest65.github.io/newYear/karta/KAK-ZAPUSTIT.txt) (лежит и внутри архива) |
 | История версий | [CHANGELOG.md](CHANGELOG.md) |
-| Текущая версия карты | [version.json](version.json) |
+| Текущая версия карты | [version.json](https://qwest65.github.io/newYear/version.json) |
+| Исходники (этот репозиторий) | [github.com/qwest65/newYear](https://github.com/qwest65/newYear) |
 
 ## О проекте
 
@@ -87,6 +90,19 @@
 - **9. Следопыты приглашают в гости** (45 мин): план встречи → последнее письмо (5 мин) → дети-проводники:
   примета «Чья это?», затем герои (10 мин) → подвижная пауза (7 мин) → мастер-класс «Карта-письмо Троше» (18 мин) →
   «Нить единства» (5 мин) → поздравление.
+
+## Печать для мастер-класса «Карта-письмо Троше»
+
+| Лист | Формат | Сколько печатать | Ссылка |
+|---|---|---|---|
+| Карта-письмо Троше | А4 **альбомный**, в цвете, масштаб 100% | 1 лист на семью | [a4.html](https://qwest65.github.io/newYear/karta/a4.html) |
+| Вырезалки к карте | А4 **книжный**, в цвете, масштаб 100% | 1 лист на две семьи | [cutouts.html](https://qwest65.github.io/newYear/karta/cutouts.html) |
+| Письма Троши | А4 книжный | 1 комплект на группу (9 писем) | [letters.html](https://qwest65.github.io/newYear/karta/letters.html) |
+
+Как клеить: **кружок с приметой** — в красный кружок остановки, **карточку с Дедом Морозом и Снегурочкой** — в синюю рамку
+рядом (они соединены синей чертой). Подпись над парой на листе вырезалок не вырезают — это подсказка для взрослых.
+Размеры на вырезалках подогнаны под места на карте: кружок ≈ 33 мм, карточка ≈ 43 × 33 мм — поэтому печатать без
+масштабирования («Фактический размер» / 100%). Фразу ребёнка «Мы открыли…» взрослый записывает на обороте карты.
 
 ## Версии и обновления
 
