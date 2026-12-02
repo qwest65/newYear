@@ -20,13 +20,14 @@
   .title { position: absolute; left: 8mm; top: 5mm; background: rgba(255,255,255,.92); padding: 2mm 5mm; border-radius: 6mm; font-size: 18pt; font-weight: 800; color: #c0392b; }
   .write { position: absolute; left: 8mm; right: 8mm; bottom: 6mm; height: 30mm; font-size: 14pt; }
   .write div { border-bottom: 1px solid #9db4cf; height: 9mm; margin-top: 1mm; }
-  .badge { position: absolute; right: 6mm; top: 4mm; width: 26mm; border-radius: 50%; }
+  .trosha { position: absolute; left: 203mm; top: 87mm; width: 28mm; filter: drop-shadow(0 1mm 1mm rgba(30,40,70,.3)); }
+  .trosha-say { position: absolute; left: 190mm; top: 77mm; background: #fff; border: 0.6mm solid #c0392b; border-radius: 4mm; padding: 1mm 3mm; font-size: 10pt; font-weight: 700; color: #c0392b; }
   @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; box-shadow: none; } }
 </style>
 </head>
 <body>
 <div class="bar">Семья вклеивает символы в пустые кружки и рисует свой маршрут. <button onclick="print()">Напечатать</button></div>
-<div class="sheet"><div id="map"></div><div class="title">Карта-письмо Троше</div><img class="badge" src="assets/trosha_badge.png" alt="">
+<div class="sheet"><div id="map"></div><div class="title">Карта-письмо Троше</div><img class="trosha" src="assets/trosha_neutral.png" alt=""><div class="trosha-say">Начинаем отсюда!</div>
   <div class="write">Мы открыли… <div></div><div></div><div style="border:0">Семья: ____________________________</div></div></div>
 <script src="data.js"></script>
 <script src="map.js"></script>
