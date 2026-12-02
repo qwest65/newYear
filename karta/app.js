@@ -33,7 +33,7 @@ function renderMap(spec, force) {
     `<div class="trosha" id="trosha"><img src="assets/trosha_neutral.png" alt=""></div>`;
   const svg = mapL.querySelector('svg'), tr = $('trosha');
   if (spec.focus != null) { svg.classList.add('dim'); svg.querySelector(`.stop[data-i="${spec.focus}"]`).classList.add('focus'); }
-  if (walk < 0) { placeTrosha(tr, spec.at || HOME); return; }
+  if (walk < 0) { placeTrosha(tr, spec.at || HOME); tr.classList.toggle('flip', !spec.at || spec.at === HOME); return; }  /* дома — смотрит на тропинку */
 
   /* идём по тропинке от PTS[walk] к PTS[walk+1] */
   const from = PTS[walk], to = PTS[walk + 1], path = svg.querySelector('#walkpath'), len = path.getTotalLength();
