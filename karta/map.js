@@ -61,13 +61,18 @@ const BENDS = [-0.22, 0.2, -0.25, 0.22, 0.25, -0.2];   // изгиб каждо�
 function segmentD(i) { const p = routePoints(); return segPath(p[i], p[i + 1], BENDS[i]); }
 
 /* где на листе А4 рамка под карточку героев: смещение от центра остановки */
-const HERO_FRAME = { rus: [72, -66], tat: [72, -66], chu: [-243, -66], bash: [-85, -205], mari: [72, -66], udm: [-85, -205] };
+const HERO_FRAME = { rus: [94, -88], tat: [94, -88], chu: [94, -88], bash: [-138, -271], mari: [94, -88], udm: [-115, -271] };
+/* положение остановок на листе А4 (там крупные кружки и рамки, нужно больше места) */
+const BLANK_POS = { rus: { x: 300, y: 165 }, mari: { x: 330, y: 445 }, chu: { x: 150, y: 715 }, tat: { x: 610, y: 700 }, udm: { x: 870, y: 360 }, bash: { x: 1100, y: 700 } };
 
 /* ---------- карта ---------- */
 /* opts: opened — сколько остановок открыто (0…6); target — индекс остановки «под снегом с вопросом»;
    blank — для печати (без символов и подписей героев). */
 function drawMap(opts) {
   const o = Object.assign({ opened: 0, target: -1, blank: false, walking: -1 }, opts);
+  /* на листе для печати остановки стоят свободнее: крупные кружки и рамки «герои» не налезают друг на друга */
+  const P = o.blank ? STOPS.map(s => Object.assign({}, s, BLANK_POS[s.id])) : STOPS, pts = [HOME, ...P];
+  const seg = i => segPath(pts[i], pts[i + 1], BENDS[i]);
   const rnd = seeded(7);
   let svg = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -92,7 +97,7 @@ function drawMap(opts) {
   svg += river('M1600 700 C1550 690 1520 690 1480 690 C1440 690 1400 700 1360 720', 6);
   /* подписи рек */
   const rl = (x, y, t, r) => `<text x="${x}" y="${y}" transform="rotate(${r || 0} ${x} ${y})" class="river-l">${t}</text>`;
-  svg += rl(120, 505, 'Волга', 14) + rl(905, 260, 'Кама', -70) + rl(1095, 790, 'Белая', 35);
+  if (!o.blank) svg += rl(120, 505, 'Волга', 14) + rl(905, 260, 'Кама', -70) + rl(1095, 790, 'Белая', 35);
 
   /* Уральские горы между Башкортостаном и Троицком */
   let mtn = '';
@@ -107,10 +112,10 @@ function drawMap(opts) {
       <path d="M${x - w * .3} ${y - h * .2} L${x} ${y - h * .5} L${x + w * .3} ${y - h * .2} L${x + w * .12} ${y - h * .12} L${x} ${y - h * .22} L${x - w * .14} ${y - h * .1}Z" fill="#fff"/>
       <path d="M${x} ${y - h * .5} L${x + w} ${y + h * .5} L${x + w * .25} ${y + h * .5}Z" fill="#5f7ea3" opacity=".4"/>`;
   });
-  svg += `<g>${mtn}</g><text x="1400" y="470" class="area-l" transform="rotate(-82 1400 470)">Уральские горы</text>`;
+  svg += `<g>${mtn}</g>${o.blank ? '' : '<text x="1400" y="470" class="area-l" transform="rotate(-82 1400 470)">Уральские горы</text>'}`;
 
   /* лес — ёлочки там, где нет остановок и подписей */
-  const keep = routePoints().map(p => [p.x, p.y]).concat([[1300, 400], [1300, 200], [1300, 600]]);
+  const keep = pts.map(p => [p.x, p.y]).concat([[1300, 400], [1300, 200], [1300, 600]]);
   let trees = '';
   for (let i = 0; i < 150; i++) {
     const x = 20 + rnd() * 1560, y = 40 + rnd() * 840;
@@ -126,7 +131,7 @@ function drawMap(opts) {
 
   /* тропинки: вся — бледным пунктиром, пройденная — красным пунктиром, как на значке Троши */
   for (let i = 0; i < STOPS.length; i++) {
-    const d = segmentD(i);
+    const d = seg(i);
     svg += `<path d="${d}" class="trail-ghost"/>`;
     if (i < o.opened && !(o.walking === i)) svg += `<path d="${d}" class="trail"/>`;
   }
@@ -156,10 +161,10 @@ function drawMap(opts) {
     <g font-family="Rubik, Segoe UI, sans-serif" font-weight="900" fill="#fff" stroke="#55708f" stroke-width="3" paint-order="stroke" stroke-linejoin="round">
       <text x="-84" y="-4" text-anchor="middle" font-size="31">1743</text>
       <text x="86" y="-4" text-anchor="middle" font-size="24">ТРОИЦК</text></g>
-    <text y="76" class="stop-l" style="font-size:26px">Троицк — ${HOME.note}</text></g>`;
+    ${o.blank ? '' : `<text y="76" class="stop-l" style="font-size:26px">Троицк — ${HOME.note}</text>`}</g>`;
 
   /* остановки */
-  STOPS.forEach((s, i) => {
+  P.forEach((s, i) => {
     const open = i < o.opened, isTarget = i === o.target;
     svg += `<g class="stop ${open ? 'open' : 'closed'} ${isTarget ? 'target' : ''}" data-i="${i}" transform="translate(${s.x} ${s.y})">`;
     if (open && !o.blank) {
@@ -167,11 +172,10 @@ function drawMap(opts) {
         <g transform="translate(-42 -42)">${symbolSVG(s.clue, 84)}</g>
         <text y="96" class="stop-l">${s.place}</text><text y="120" class="stop-n">${s.ded} и ${s.girl}</text></g>`;
     } else if (o.blank) {
-      const f = HERO_FRAME[s.id];   /* рамка под карточку героев рядом с кружком (30×23 мм на листе А4) */
-      svg += `<line x1="0" y1="0" x2="${f[0] + 85}" y2="${f[1] + 65}" stroke="#2a5caa" stroke-width="5" stroke-linecap="round"/>
-        <circle r="62" fill="#fff" stroke="#c0392b" stroke-width="4" stroke-dasharray="10 8"/><text y="96" class="stop-l">${s.place}</text>
-        <rect x="${f[0]}" y="${f[1]}" width="171" height="131" rx="10" fill="#fff" stroke="#2a5caa" stroke-width="4" stroke-dasharray="10 8"/>
-        <text x="${f[0] + 85}" y="${f[1] + 72}" text-anchor="middle" font-family="Rubik, sans-serif" font-size="20" font-weight="700" fill="#9db4cf">герои</text>`;
+      const f = HERO_FRAME[s.id];   /* крупный кружок (≈30 мм) и рамка «герои» (≈41×31 мм) — ровно под вырезалки */
+      svg += `<line x1="0" y1="0" x2="${f[0] + 115}" y2="${f[1] + 88}" stroke="#2a5caa" stroke-width="6" stroke-linecap="round"/>
+        <circle r="84" fill="#fff" stroke="#c0392b" stroke-width="5" stroke-dasharray="12 9"/><text y="122" class="stop-l" style="font-size:34px">${s.place}</text>
+        <rect x="${f[0]}" y="${f[1]}" width="231" height="177" rx="12" fill="#fff" stroke="#2a5caa" stroke-width="5" stroke-dasharray="12 9"/>`;
     } else {
       svg += `<g class="snowcap"><ellipse cx="0" cy="12" rx="82" ry="58" fill="#b9d0ea" opacity=".55" filter="url(#soft)"/><circle cx="-30" cy="8" r="40" fill="url(#cloud)"/><circle cx="28" cy="6" r="44" fill="url(#cloud)"/><circle cx="0" cy="-22" r="46" fill="url(#cloud)"/>
         <ellipse cx="0" cy="30" rx="76" ry="22" fill="#fff"/></g>`;

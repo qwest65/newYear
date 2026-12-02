@@ -20,14 +20,14 @@
   .title { position: absolute; left: 8mm; top: 5mm; background: rgba(255,255,255,.92); padding: 2mm 5mm; border-radius: 6mm; font-size: 18pt; font-weight: 800; color: #c0392b; }
   .write { position: absolute; left: 8mm; right: 8mm; bottom: 6mm; height: 30mm; font-size: 14pt; }
   .write div { border-bottom: 1px solid #9db4cf; height: 9mm; margin-top: 1mm; }
-  .trosha { position: absolute; left: 203mm; top: 87mm; width: 28mm; filter: drop-shadow(0 1mm 1mm rgba(30,40,70,.3)); transform: scaleX(-1); }
+  .trosha { position: absolute; left: 213.5mm; top: 91mm; width: 24.5mm; filter: drop-shadow(0 1mm 1mm rgba(30,40,70,.3)); transform: scaleX(-1); }
   @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; box-shadow: none; } }
 </style>
 </head>
 <body>
-<div class="bar">Семья вклеивает символы в красные кружки, карточки героев — в синие рамки «герои» и рисует свой маршрут. Кружки и карточки героев — на листе <a href="cutouts.html">«Вырезалки»</a>. <button onclick="print()">Напечатать</button></div>
-<div class="sheet"><div id="map"></div><div class="title">Карта-письмо Троше</div><img class="trosha" src="assets/trosha_neutral.png" alt="">
-  <div class="write">Мы открыли… <div></div><div></div><div style="border:0">Семья: ____________________________</div></div></div>
+<div class="bar">Семья вклеивает символы в красные кружки, карточки героев — в синие рамки рядом и рисует свой маршрут. Кружки и карточки героев — на листе <a href="cutouts.html">«Вырезалки»</a>. <button onclick="print()">Напечатать</button></div>
+<div class="sheet"><div id="map"></div><img class="trosha" src="assets/trosha_neutral.png" alt="">
+  <div class="write"><b style="color:#c0392b">Карта-письмо Троше.</b> Мы открыли… <div></div><div style="border:0">Семья: ____________________________</div></div></div>
 <script src="data.js"></script>
 <script src="map.js"></script>
 <script>document.getElementById('map').innerHTML = drawMap({ opened: 0, blank: true });</script>

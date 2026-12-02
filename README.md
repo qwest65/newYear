@@ -23,7 +23,7 @@
 | Запасная ссылка на архив (GitHub) | https://github.com/qwest65/newYear/raw/main/Sledopyty-karta.zip |
 | Письма Троши для печати (9 писем, А4) | https://qwest65.github.io/newYear/karta/letters.html |
 | Семейная «Карта-письмо Троше» (А4) | https://qwest65.github.io/newYear/karta/a4.html |
-| Вырезалки к карте: кружки-символы (в красные кружки) и карточки героев (в синие рамки «герои»), А4, 2 комплекта на лист | https://qwest65.github.io/newYear/karta/cutouts.html |
+| Вырезалки к карте: кружки-символы (в красные кружки) и карточки героев (в синие рамки), А4, 2 комплекта на лист | https://qwest65.github.io/newYear/karta/cutouts.html |
 | Инструкция для воспитателя | [karta/KAK-ZAPUSTIT.txt](karta/KAK-ZAPUSTIT.txt) (лежит и внутри архива) |
 | История версий | [CHANGELOG.md](CHANGELOG.md) |
 | Текущая версия карты | [version.json](version.json) |
