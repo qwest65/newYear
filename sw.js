@@ -4,7 +4,7 @@
  * Список файлов — files.json, его вместе с VERSION пишет tools/make_zip.py; новая VERSION = браузер
  * сам заберёт новую версию при следующем открытии с интернетом.
  */
-const VERSION = '2.7-a9656ae1';
+const VERSION = '2.8-17063cb8';
 const APP_CACHE = `sledopyty-${VERSION}`;
 
 /** Safari просит музыку кусками (Range) и без ответа 206 не играет её из памяти. */

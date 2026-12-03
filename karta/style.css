@@ -269,3 +269,4 @@ body.showhelp .help { display: flex; }
 .mc .sym-row { display: flex; gap: 26px; background: #fff; border-radius: 24px; padding: 14px 30px; }
 
 .menu .offl { position: absolute; left: 40px; top: 56px; font-size: 16px; font-weight: 700; color: #3a7a4a; }
+.menu .updated { position: absolute; right: 26px; top: 16px; width: 360px; background: #e7f6ea; border: 3px solid #3fae5a; border-radius: 18px; padding: 10px 14px; font-size: 16px; line-height: 1.35; text-align: left; animation: fadein .5s both; }

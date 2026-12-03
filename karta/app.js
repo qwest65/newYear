@@ -364,6 +364,9 @@ function startMeeting(mi) {
 }
 function showMenu() {
   if (window.__reloadIfPending) window.__reloadIfPending();
+  /* после обновления — один раз сообщаем, на какую версию обновились */
+  let justUpdated = '';
+  try { const was = localStorage.getItem('sledopyty.ver'); if (was && was !== APP_VERSION) justUpdated = APP_VERSION; localStorage.setItem('sledopyty.ver', APP_VERSION); } catch (e) {}
   timers.forEach(clearTimeout); timers = []; stopAudio(); closeZoom();
   M = -1; body.classList.add('inmenu'); menuL.style.display = '';
   const done = store.get(), nextI = MEETINGS.findIndex((_, i) => !done.includes(i));
@@ -377,7 +380,8 @@ function showMenu() {
     <div class="keys">∨ — начать встречу в жёлтой рамке · цифры 1–9 — любая встреча<br>□ (F5) — на весь экран · H — все клавиши</div>
     <div class="ver" id="ver" title="${CHANGES[0].what}">Версия ${APP_VERSION}</div>
     <div class="upd" id="upd"></div>
-    <div class="offl" id="offl">${OFFL.text}</div>`;
+    <div class="offl" id="offl">${OFFL.text}</div>
+    ${justUpdated ? `<div class="updated">✓ Карта обновлена до версии ${justUpdated}: ${CHANGES[0].what}</div>` : ''}`;
   checkUpdate();
   menuL.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => startMeeting(+t.dataset.i)));
   $('reset').addEventListener('click', () => { store.reset(); showMenu(); });
@@ -440,7 +444,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let pendingReload = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; if (M < 0) location.reload(); else pendingReload = true; });
   window.__reloadIfPending = () => { if (pendingReload) location.reload(); };
-  navigator.serviceWorker.register('../sw.js', { scope: '../' }).then(reg => reg.update()).catch(() => {});
+  /* проверка обновления: при каждом открытии и каждые 30 минут, если приложение держат открытым весь день */
+  navigator.serviceWorker.register('../sw.js', { scope: '../' }).then(reg => {
+    reg.update().catch(() => {});
+    setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+  }).catch(() => {});
 }
 
 /* Есть ли новая версия на сайте. Без интернета ничего не происходит. На самом сайте версия всегда свежая. */
